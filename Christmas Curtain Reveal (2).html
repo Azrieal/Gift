@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Merry Xmas! 🎁</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #2b1512;
+      --curtain-red: #ff3b4e;
+      --curtain-shade: #d91e36;
+      --curtain-hi: #ff6b7a;
+      --gold: #ffd43b;
+      --gold-dark: #f0a500;
+      --sky-top: #7ee8fa;
+      --sky-bot: #b8f2e6;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Outer Page: Clean white frame like the preview */
+    body {
+      margin: 0;
+      padding: calc(16px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));
+      font-family: 'Fredoka', sans-serif;
+      background: #ffffff;
+      color: var(--ink);
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* Rounded Card Container */
+    .app-frame {
+      position: relative;
+      width: 100%;
+      max-width: 400px;
+      height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+      max-height: 820px;
+      border-radius: 28px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #4cc9f0 0%, #80ed99 55%, #b8f2e6 100%);
+      box-shadow: 0 12px 32px rgba(43, 21, 18, 0.14);
+    }
+
+    /* Thick Comic Border Helper */
+    .comic-border {
+      border: 4px solid var(--ink);
+      box-shadow: 0 6px 0 var(--ink);
+    }
+
+    .comic-btn {
+      border: 3.5px solid var(--ink);
+      box-shadow: 0 5px 0 var(--ink);
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+    }
+    .comic-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 var(--ink);
+    }
+
+    /* Starry Cartoon Background Pattern */
+    .sky-stars {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      background-image:
+        radial-gradient(#fff 2.5px, transparent 2.5px),
+        radial-gradient(#ffd43b 3px, transparent 3px),
+        radial-gradient(#fff 2px, transparent 2px);
+      background-size: 90px 90px, 130px 130px, 65px 65px;
+      background-position: 10px 20px, 45px 60px, 25px 5px;
+      opacity: 0.7;
+    }
+
+    /* Chunky Cartoon Curtains */
+    .curtain-panel {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 52%;
+      z-index: 30;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          var(--curtain-shade) 0px,
+          var(--curtain-red) 14px,
+          var(--curtain-hi) 26px,
+          var(--curtain-red) 42px,
+          var(--curtain-shade) 54px
+        );
+      border-bottom: 4px solid var(--ink);
+      transition: transform 1.05s cubic-bezier(0.34, 1.56, 0.64, 1);
+      will-change: transform;
+    }
+
+    .curtain-left {
+      left: 0;
+      border-right: 4px solid var(--ink);
+      transform-origin: left center;
+    }
+
+    .curtain-right {
+      right: 0;
+      border-left: 4px solid var(--ink);
+      transform-origin: right center;
+    }
+
+    /* Elastic Open State */
+    .curtains-open .curtain-left {
+      transform: translateX(-86%) rotate(-2deg);
+    }
+    .curtains-open .curtain-right {
+      transform: translateX(86%) rotate(2deg);
+    }
+
+    /* Gold Cartoon Fringe Trim at Bottom of Curtains */
+    .gold-fringe {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 22px;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          var(--gold) 0px,
+          var(--gold) 14px,
+          var(--gold-dark) 14px,
+          var(--gold-dark) 18px
+        );
+      border-top: 4px solid var(--ink);
+    }
+
+    /* Yellow Scalloped Top Valance */
+    .valance-wrap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      pointer-events: none;
+    }
+
+    .valance-bar {
+      height: 34px;
+      background: var(--gold);
+      border-bottom: 4px solid var(--ink);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .scallops {
+      display: flex;
+      width: 100%;
+      overflow: hidden;
+      margin-top: -4px;
+    }
+
+    .scallop {
+      flex: 1 0 42px;
+      height: 24px;
+      background: var(--gold);
+      border: 4px solid var(--ink);
+      border-top: none;
+      border-radius: 0 0 999px 999px;
+      margin: 0 -2px;
+    }
+
+    /* Cartoon Fairy Lights */
+    .fairy-lights {
+      position: absolute;
+      top: 48px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: space-around;
+      padding: 0 12px;
+      z-index: 42;
+      pointer-events: none;
+    }
+
+    .bulb {
+      width: 16px;
+      height: 20px;
+      border: 3px solid var(--ink);
+      border-radius: 50% 50% 45% 45%;
+      animation: bulbPop 1.2s infinite alternate ease-in-out;
+    }
+    .bulb:nth-child(4n+1) { background: #ffe066; animation-delay: 0s; }
+    .bulb:nth-child(4n+2) { background: #ff6b6b; animation-delay: 0.3s; }
+    .bulb:nth-child(4n+3) { background: #63e6be; animation-delay: 0.6s; }
+    .bulb:nth-child(4n+4) { background: #74c0fc; animation-delay: 0.9s; }
+
+    @keyframes bulbPop {
+      0% { transform: scale(0.92) rotate(-4deg); filter: brightness(0.95); }
+      100% { transform: scale(1.12) rotate(4deg); filter: brightness(1.15); }
+    }
+
+    /* Center Bouncy Gift Bow Trigger */
+    .reveal-trigger {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 50;
+      transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .curtains-open .reveal-trigger {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.2) rotate(18deg);
+      pointer-events: none;
+    }
+
+    @keyframes wobble {
+      0%, 100% { transform: rotate(-4deg) scale(1); }
+      50% { transform: rotate(4deg) scale(1.07); }
+    }
+
+    .wobble-bow {
+      animation: wobble 1.6s infinite ease-in-out;
+    }
+
+    /* Revealed Chunky Cartoon Polaroid */
+    .polaroid-wrap {
+      opacity: 0;
+      transform: scale(0.45) translateY(45px) rotate(-10deg);
+      transition:
+        opacity 0.35s ease 0.25s,
+        transform 0.85s cubic-bezier(0.34, 1.56, 0.64, 1) 0.25s;
+    }
+
+    .curtains-open .polaroid-wrap {
+      opacity: 1;
+      transform: scale(1) translateY(0) rotate(-2deg);
+    }
+
+    /* Canvases */
+    #snow-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 36;
+    }
+
+    #confetti-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 55;
+    }
+
+    /* Setup Drawer */
+    .setup-drawer {
+      position: absolute;
+      inset-inline: 0;
+      bottom: 0;
+      transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+      padding-bottom: 20px;
+    }
+    .setup-drawer.closed {
+      transform: translateY(115%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .setup-drawer.open {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Top Edit Button */
+    .top-edit-btn {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+    }
+    .bottom-replay-wrap {
+      padding-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Framed Card Container -->
+  <div id="app-frame" class="app-frame">
+
+    <!-- Sky Stars -->
+    <div class="sky-stars" aria-hidden="true"></div>
+
+    <!-- Puffy Cartoon Snowflakes -->
+    <canvas id="snow-canvas"></canvas>
+
+    <!-- Chunky Cartoon Confetti -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Top Yellow Scalloped Valance -->
+    <div class="valance-wrap" aria-hidden="true">
+      <div class="valance-bar"></div>
+      <div id="scallops" class="scallops"></div>
+    </div>
+
+    <!-- Cartoon Fairy Lights -->
+    <div id="fairy-lights" class="fairy-lights" aria-hidden="true"></div>
+
+    <!-- Floating Edit Button (Top-Right) -->
+    <button id="open-setup-btn" type="button" aria-label="Edit gift" class="top-edit-btn comic-btn z-50 px-3.5 py-2 rounded-full bg-[#fff5d6] hover:bg-white text-[#2b1512] font-bold text-sm flex items-center gap-1.5">
+      <span>✏️</span><span>Edit</span>
+    </button>
+
+    <!-- Main Stage -->
+    <main id="stage" class="relative z-10 w-full h-full flex flex-col items-center justify-center px-5 pt-20 pb-12">
+
+      <!-- Revealed Polaroid Frame -->
+      <div class="polaroid-wrap w-full max-w-[300px] flex flex-col items-center">
+        <div class="comic-border relative w-full bg-[#fffdf7] rounded-[28px] p-3.5 pb-5">
+          <!-- Cute Top Tape Sticker -->
+          <div class="absolute -top-4 left-1/2 -translate-x-1/2 -rotate-2 px-4 py-0.5 rounded-full bg-[#ffd43b] border-[3.5px] border-[#2b1512] font-bold text-xs tracking-wide uppercase">
+            FOR U! 🎁
+          </div>
+
+          <!-- Photo Window -->
+          <div class="w-full aspect-square rounded-[20px] overflow-hidden border-[4px] border-[#2b1512] bg-[#ffedf0] relative mt-2">
+            <!-- Uploaded Photo -->
+            <img id="display-photo" alt="Gift Photo" class="w-full h-full object-cover hidden" />
+
+            <!-- Cute Default Cartoon SVG: Smiling Cat in Santa Hat holding a Gift -->
+            <div id="default-art" class="w-full h-full flex items-center justify-center bg-gradient-to-b from-[#a5f3fc] to-[#e0f2fe]">
+              <svg viewBox="0 0 240 240" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                <ellipse cx="120" cy="212" rx="92" ry="22" fill="#ffffff" stroke="#2b1512" stroke-width="5"/>
+                <path d="M36 62 L40 50 L44 62 L56 66 L44 70 L40 82 L36 70 L24 66 Z" fill="#ffd43b" stroke="#2b1512" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M202 88 L205 79 L208 88 L217 91 L208 94 L205 103 L202 94 L193 91 Z" fill="#ffd43b" stroke="#2b1512" stroke-width="3" stroke-linejoin="round"/>
+                <ellipse cx="120" cy="176" rx="52" ry="42" fill="#ffcf99" stroke="#2b1512" stroke-width="5"/>
+                <polygon points="74,98 62,56 104,80" fill="#ffcf99" stroke="#2b1512" stroke-width="5" stroke-linejoin="round"/>
+                <polygon points="78,92 70,66 96,82" fill="#ff8fa3"/>
+                <polygon points="166,98 178,56 136,80" fill="#ffcf99" stroke="#2b1512" stroke-width="5" stroke-linejoin="round"/>
+                <polygon points="162,92 170,66 144,82" fill="#ff8fa3"/>
+                <circle cx="120" cy="116" r="50" fill="#ffcf99" stroke="#2b1512" stroke-width="5"/>
+                <path d="M74 88 C74 44, 134 26, 174 52 C180 56, 184 68, 176 74 C166 78, 152 68, 146 68" fill="#ff3b4e" stroke="#2b1512" stroke-width="5" stroke-linejoin="round"/>
+                <rect x="66" y="76" width="108" height="22" rx="11" fill="#ffffff" stroke="#2b1512" stroke-width="5"/>
+                <circle cx="182" cy="70" r="14" fill="#ffffff" stroke="#2b1512" stroke-width="5"/>
+                <ellipse cx="88" cy="126" rx="10" ry="6" fill="#ff8fa3" opacity="0.85"/>
+                <ellipse cx="152" cy="126" rx="10" ry="6" fill="#ff8fa3" opacity="0.85"/>
+                <circle cx="98" cy="114" r="6.5" fill="#2b1512"/>
+                <circle cx="100" cy="111.5" r="2.2" fill="#ffffff"/>
+                <circle cx="142" cy="114" r="6.5" fill="#2b1512"/>
+                <circle cx="144" cy="111.5" r="2.2" fill="#ffffff"/>
+                <ellipse cx="120" cy="122" rx="5" ry="3.5" fill="#ff5c77" stroke="#2b1512" stroke-width="2.5"/>
+                <path d="M111 128 Q116 135 120 128 Q124 135 129 128" fill="none" stroke="#2b1512" stroke-width="3.5" stroke-linecap="round"/>
+                <rect x="90" y="160" width="60" height="50" rx="10" fill="#ff3b4e" stroke="#2b1512" stroke-width="5"/>
+                <rect x="112" y="160" width="16" height="50" fill="#ffd43b" stroke="#2b1512" stroke-width="4"/>
+                <rect x="90" y="177" width="60" height="14" fill="#ffd43b" stroke="#2b1512" stroke-width="4"/>
+                <ellipse cx="108" cy="155" rx="12" ry="8" transform="rotate(-18 108 155)" fill="#ffd43b" stroke="#2b1512" stroke-width="4"/>
+                <ellipse cx="132" cy="155" rx="12" ry="8" transform="rotate(18 132 155)" fill="#ffd43b" stroke="#2b1512" stroke-width="4"/>
+                <circle cx="92" cy="184" r="12" fill="#ffcf99" stroke="#2b1512" stroke-width="4.5"/>
+                <circle cx="148" cy="184" r="12" fill="#ffcf99" stroke="#2b1512" stroke-width="4.5"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Short Caption -->
+          <p id="display-caption" class="text-center font-bold text-2xl text-[#2b1512] mt-3.5 tracking-tight">
+            Merry Xmas! 🎄
+          </p>
+        </div>
+
+        <!-- Small Replay Icon Button -->
+        <div class="bottom-replay-wrap mt-5">
+          <button id="replay-btn" type="button" aria-label="Replay curtain" class="comic-btn w-14 h-14 rounded-full bg-[#ffd43b] hover:bg-[#ffe066] text-2xl flex items-center justify-center">
+            🔁
+          </button>
+        </div>
+      </div>
+
+      <!-- Left Cartoon Curtain -->
+      <div class="curtain-panel curtain-left">
+        <div class="gold-fringe"></div>
+      </div>
+
+      <!-- Right Cartoon Curtain -->
+      <div class="curtain-panel curtain-right">
+        <div class="gold-fringe"></div>
+      </div>
+
+      <!-- Center Bouncy Cartoon Gift Bow Button -->
+      <div class="reveal-trigger flex flex-col items-center">
+        <button id="open-curtain-btn" type="button" aria-label="Open gift" class="wobble-bow flex flex-col items-center focus:outline-none cursor-pointer">
+          <svg viewBox="0 0 180 150" class="w-40 h-32 drop-shadow-[0_8px_0_#2b1512]" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="74,78 44,142 74,126 88,144 92,80" fill="#ffd43b" stroke="#2b1512" stroke-width="7" stroke-linejoin="round"/>
+            <polygon points="106,78 136,142 106,126 92,144 88,80" fill="#ffd43b" stroke="#2b1512" stroke-width="7" stroke-linejoin="round"/>
+            <path d="M84 68 C52 16, 12 24, 18 68 C22 100, 62 96, 84 74 Z" fill="#ffdf5d" stroke="#2b1512" stroke-width="7" stroke-linejoin="round"/>
+            <path d="M96 68 C128 16, 168 24, 162 68 C158 100, 118 96, 96 74 Z" fill="#ffdf5d" stroke="#2b1512" stroke-width="7" stroke-linejoin="round"/>
+            <circle cx="90" cy="68" r="22" fill="#ffd43b" stroke="#2b1512" stroke-width="7"/>
+            <circle cx="83" cy="61" r="5" fill="#ffffff" opacity="0.85"/>
+          </svg>
+          <span class="comic-btn -mt-2 px-5 py-2 rounded-full bg-[#ffffff] text-[#2b1512] font-bold text-xl tracking-wide">
+            TAP! 🎁
+          </span>
+        </button>
+      </div>
+    </main>
+
+    <!-- Minimal Sender Setup Drawer -->
+    <div id="setup-drawer" class="setup-drawer closed z-50 w-full bg-[#fffdf7] border-t-4 border-[#2b1512] rounded-t-[28px] shadow-[0_-6px_0_rgba(43,21,18,0.18)] p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-bold text-xl text-[#2b1512]">🎁 Setup</h2>
+        <button id="close-setup-btn" type="button" class="comic-btn w-9 h-9 rounded-full bg-[#ff6b6b] text-white font-bold text-sm flex items-center justify-center">
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <div class="flex gap-2">
+          <label class="comic-btn flex-1 cursor-pointer flex items-center justify-center gap-2 py-2.5 rounded-2xl bg-[#74c0fc] hover:bg-[#a5d8ff] font-bold text-base text-[#2b1512]">
+            <span>📸</span> Photo
+            <input id="photo-input" type="file" accept="image/*" class="hidden" />
+          </label>
+          <button id="clear-photo-btn" type="button" class="comic-btn hidden px-4 py-2.5 rounded-2xl bg-[#ffe066] font-bold text-sm text-[#2b1512]">
+            Reset
+          </button>
+        </div>
+
+        <input id="input-caption" type="text" maxlength="25" value="Merry Xmas! 🎄" placeholder="Short caption..." class="w-full px-4 py-2.5 rounded-2xl bg-[#fff5d6] border-[3.5px] border-[#2b1512] font-bold text-base text-[#2b1512] placeholder-[#2b1512]/40 focus:outline-none" />
+
+        <!-- Copy Share Link Button -->
+        <button id="copy-link-btn" type="button" class="comic-btn w-full py-2.5 rounded-2xl bg-[#ffd43b] hover:bg-[#ffe066] font-bold text-base text-[#2b1512] flex items-center justify-center gap-2">
+          <span>🔗</span><span>Copy Share Link</span>
+        </button>
+
+        <!-- Copy Status & Fallback Selectable Input -->
+        <div id="share-feedback" class="hidden space-y-1.5">
+          <p id="share-status" class="text-center font-bold text-sm text-[#087f5b]"></p>
+          <input id="share-link-fallback" type="text" readonly class="hidden w-full px-3 py-2 rounded-xl bg-white border-[3px] border-[#2b1512] text-xs font-medium text-[#2b1512] focus:outline-none" />
+        </div>
+
+        <button id="save-preview-btn" type="button" class="comic-btn w-full py-3 rounded-2xl bg-[#63e6be] hover:bg-[#96f2d7] font-bold text-lg text-[#2b1512]">
+          Done ✓
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const appFrame = document.getElementById('app-frame');
+    const stage = document.getElementById('stage');
+    const openCurtainBtn = document.getElementById('open-curtain-btn');
+    const replayBtn = document.getElementById('replay-btn');
+    const setupDrawer = document.getElementById('setup-drawer');
+    const openSetupBtn = document.getElementById('open-setup-btn');
+    const closeSetupBtn = document.getElementById('close-setup-btn');
+    const savePreviewBtn = document.getElementById('save-preview-btn');
+
+    const photoInput = document.getElementById('photo-input');
+    const clearPhotoBtn = document.getElementById('clear-photo-btn');
+    const displayPhoto = document.getElementById('display-photo');
+    const defaultArt = document.getElementById('default-art');
+
+    const inputCaption = document.getElementById('input-caption');
+    const displayCaption = document.getElementById('display-caption');
+
+    const copyLinkBtn = document.getElementById('copy-link-btn');
+    const shareFeedback = document.getElementById('share-feedback');
+    const shareStatus = document.getElementById('share-status');
+    const shareLinkFallback = document.getElementById('share-link-fallback');
+
+    let currentCompressedDataUrl = '';
+
+    // Build Scallops & Fairy Lights sized to the card frame
+    function buildTopDecor() {
+      const scallops = document.getElementById('scallops');
+      const lights = document.getElementById('fairy-lights');
+      scallops.innerHTML = '';
+      lights.innerHTML = '';
+
+      const w = appFrame.clientWidth || 360;
+      const scCount = Math.ceil(w / 38) + 2;
+      for (let i = 0; i < scCount; i++) {
+        const s = document.createElement('div');
+        s.className = 'scallop';
+        scallops.appendChild(s);
+      }
+
+      const bCount = Math.max(7, Math.floor(w / 44));
+      for (let i = 0; i < bCount; i++) {
+        const b = document.createElement('span');
+        b.className = 'bulb';
+        lights.appendChild(b);
+      }
+    }
+    buildTopDecor();
+    window.addEventListener('resize', buildTopDecor);
+
+    // Cartoon Chime
+    let audioCtx = null;
+    function playCartoonChime() {
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        if (!audioCtx) audioCtx = new AudioContext();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+
+        const boing = audioCtx.createOscillator();
+        const boingGain = audioCtx.createGain();
+        boing.type = 'sine';
+        boing.frequency.setValueAtTime(190, now);
+        boing.frequency.exponentialRampToValueAtTime(480, now + 0.14);
+        boing.frequency.exponentialRampToValueAtTime(340, now + 0.24);
+        boingGain.gain.setValueAtTime(0.14, now);
+        boingGain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+        boing.connect(boingGain);
+        boingGain.connect(audioCtx.destination);
+        boing.start(now);
+        boing.stop(now + 0.28);
+
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          const start = now + 0.1 + idx * 0.055;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.linearRampToValueAtTime(0.1, start + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.45);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(start);
+          osc.stop(start + 0.48);
+        });
+      } catch (err) {}
+    }
+
+    function openCurtains() {
+      if (stage.classList.contains('curtains-open')) return;
+      stage.classList.add('curtains-open');
+      playCartoonChime();
+      launchConfetti();
+    }
+
+    function closeCurtains() {
+      stage.classList.remove('curtains-open');
+    }
+
+    openCurtainBtn.addEventListener('click', openCurtains);
+    replayBtn.addEventListener('click', closeCurtains);
+
+    // Setup Drawer
+    function openDrawer() {
+      setupDrawer.classList.remove('closed');
+      setupDrawer.classList.add('open');
+    }
+    function closeDrawer() {
+      setupDrawer.classList.remove('open');
+      setupDrawer.classList.add('closed');
+    }
+
+    openSetupBtn.addEventListener('click', openDrawer);
+    closeSetupBtn.addEventListener('click', closeDrawer);
+
+    inputCaption.addEventListener('input', () => {
+      displayCaption.textContent = inputCaption.value.trim() || 'Merry Xmas! 🎄';
+    });
+
+    // Compress & center-crop uploaded photo to max 280x280 JPEG (~0.55 quality)
+    function compressAndCropPhoto(dataUrl, maxSize = 280, quality = 0.55) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const side = Math.min(img.width, img.height);
+          const sx = (img.width - side) / 2;
+          const sy = (img.height - side) / 2;
+          const target = Math.min(maxSize, side);
+
+          canvas.width = target;
+          canvas.height = target;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, sx, sy, side, side, 0, 0, target, target);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = reject;
+        img.src = dataUrl;
+      });
+    }
+
+    photoInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          const compressed = await compressAndCropPhoto(ev.target.result, 280, 0.55);
+          currentCompressedDataUrl = compressed;
+          displayPhoto.src = compressed;
+          displayPhoto.classList.remove('hidden');
+          defaultArt.classList.add('hidden');
+          clearPhotoBtn.classList.remove('hidden');
+        } catch (err) {
+          // Fallback to raw data URL if canvas compression fails
+          currentCompressedDataUrl = ev.target.result;
+          displayPhoto.src = ev.target.result;
+          displayPhoto.classList.remove('hidden');
+          defaultArt.classList.add('hidden');
+          clearPhotoBtn.classList.remove('hidden');
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    clearPhotoBtn.addEventListener('click', () => {
+      photoInput.value = '';
+      currentCompressedDataUrl = '';
+      displayPhoto.src = '';
+      displayPhoto.classList.add('hidden');
+      defaultArt.classList.remove('hidden');
+      clearPhotoBtn.classList.add('hidden');
+      shareFeedback.classList.add('hidden');
+      shareLinkFallback.classList.add('hidden');
+      if (window.location.hash.startsWith('#g=')) {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+    });
+
+    // Encode payload (caption + optional compressed photo) into base64 URL hash
+    function buildShareUrl() {
+      const payload = {
+        c: inputCaption.value.trim() || 'Merry Xmas! 🎄',
+        p: currentCompressedDataUrl || ''
+      };
+      const json = JSON.stringify(payload);
+      const b64 = btoa(unescape(encodeURIComponent(json)));
+      const base = window.location.origin + window.location.pathname;
+      return `${base}#g=${encodeURIComponent(b64)}`;
+    }
+
+    // Copy share link with execCommand fallback and selectable input
+    copyLinkBtn.addEventListener('click', () => {
+      const url = buildShareUrl();
+      let copied = false;
+
+      shareLinkFallback.value = url;
+      shareFeedback.classList.remove('hidden');
+
+      try {
+        const temp = document.createElement('textarea');
+        temp.value = url;
+        temp.setAttribute('readonly', '');
+        temp.style.position = 'fixed';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.select();
+        copied = document.execCommand('copy');
+        document.body.removeChild(temp);
+      } catch (err) {
+        copied = false;
+      }
+
+      if (copied) {
+        shareStatus.textContent = 'Copied! Send it 🎁';
+        shareLinkFallback.classList.add('hidden');
+      } else {
+        shareStatus.textContent = 'Tap & copy the link below 🎁';
+        shareLinkFallback.classList.remove('hidden');
+        shareLinkFallback.select();
+      }
+    });
+
+    // Decode #g= payload on page load so receiver sees the closed curtain with sender's photo
+    function loadSharedGiftFromHash() {
+      const hash = window.location.hash || '';
+      if (!hash.startsWith('#g=')) return;
+      try {
+        const encoded = decodeURIComponent(hash.slice(3));
+        const json = decodeURIComponent(escape(atob(encoded)));
+        const payload = JSON.parse(json);
+
+        if (payload && typeof payload === 'object') {
+          if (payload.c) {
+            inputCaption.value = payload.c;
+            displayCaption.textContent = payload.c;
+          }
+          if (payload.p && typeof payload.p === 'string' && payload.p.startsWith('data:image/')) {
+            currentCompressedDataUrl = payload.p;
+            displayPhoto.src = payload.p;
+            displayPhoto.classList.remove('hidden');
+            defaultArt.classList.add('hidden');
+            clearPhotoBtn.classList.remove('hidden');
+          }
+          closeCurtains();
+        }
+      } catch (err) {
+        // Ignore invalid hash payloads and keep default card
+      }
+    }
+
+    savePreviewBtn.addEventListener('click', () => {
+      displayCaption.textContent = inputCaption.value.trim() || 'Merry Xmas! 🎄';
+      closeDrawer();
+      closeCurtains();
+    });
+
+    // Snow & Confetti sized to the card frame
+    const snowCanvas = document.getElementById('snow-canvas');
+    const snowCtx = snowCanvas.getContext('2d');
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const cCtx = confettiCanvas.getContext('2d');
+
+    let snowflakes = [];
+
+    function resizeCanvases() {
+      const w = appFrame.clientWidth;
+      const h = appFrame.clientHeight;
+      snowCanvas.width = w;
+      snowCanvas.height = h;
+      confettiCanvas.width = w;
+      confettiCanvas.height = h;
+    }
+
+    function initSnow() {
+      snowflakes = [];
+      const count = Math.min(40, Math.floor((snowCanvas.width * snowCanvas.height) / 11000));
+      for (let i = 0; i < count; i++) {
+        snowflakes.push({
+          x: Math.random() * snowCanvas.width,
+          y: Math.random() * snowCanvas.height,
+          r: Math.random() * 4.5 + 3.5,
+          speedY: Math.random() * 1.1 + 0.55,
+          drift: Math.random() * 0.6 - 0.3
+        });
+      }
+    }
+
+    function updateSnow() {
+      snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      for (const f of snowflakes) {
+        f.y += f.speedY;
+        f.x += f.drift + Math.sin(f.y * 0.02) * 0.35;
+        if (f.y > snowCanvas.height + 10) {
+          f.y = -10;
+          f.x = Math.random() * snowCanvas.width;
+        }
+        snowCtx.beginPath();
+        snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        snowCtx.fillStyle = '#ffffff';
+        snowCtx.fill();
+        snowCtx.lineWidth = 2;
+        snowCtx.strokeStyle = 'rgba(43, 21, 18, 0.35)';
+        snowCtx.stroke();
+      }
+      requestAnimationFrame(updateSnow);
+    }
+
+    let confettiPieces = [];
+    let confettiRunning = false;
+    const colors = ['#ffd43b', '#ff3b4e', '#63e6be', '#74c0fc', '#ffffff', '#ff8fa3'];
+
+    function drawStar(ctx, r) {
+      ctx.beginPath();
+      for (let i = 0; i < 5; i++) {
+        const outer = (i * 2 * Math.PI) / 5 - Math.PI / 2;
+        const inner = outer + Math.PI / 5;
+        ctx.lineTo(Math.cos(outer) * r, Math.sin(outer) * r);
+        ctx.lineTo(Math.cos(inner) * (r * 0.48), Math.sin(inner) * (r * 0.48));
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    function drawCandyCane(ctx, size) {
+      ctx.beginPath();
+      ctx.moveTo(0, size);
+      ctx.lineTo(0, -size * 0.4);
+      ctx.arc(size * 0.45, -size * 0.4, size * 0.45, Math.PI, 0, false);
+      ctx.lineWidth = 6;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#2b1512';
+      ctx.stroke();
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = '#ff3b4e';
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    function launchConfetti() {
+      const cx = confettiCanvas.width / 2;
+      const cy = confettiCanvas.height / 2;
+      const shapes = ['circle', 'star', 'cane'];
+      for (let i = 0; i < 75; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 11 + 4;
+        confettiPieces.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 4,
+          size: Math.random() * 6 + 7,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          shape: shapes[Math.floor(Math.random() * shapes.length)],
+          rot: Math.random() * 360,
+          rotSpeed: Math.random() * 14 - 7,
+          gravity: 0.24,
+          life: 1,
+          decay: Math.random() * 0.008 + 0.007
+        });
+      }
+      if (!confettiRunning) {
+        confettiRunning = true;
+        requestAnimationFrame(updateConfetti);
+      }
+    }
+
+    function updateConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      for (let i = confettiPieces.length - 1; i >= 0; i--) {
+        const p = confettiPieces[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.vx *= 0.99;
+        p.rot += p.rotSpeed;
+        p.life -= p.decay;
+
+        if (p.life <= 0) {
+          confettiPieces.splice(i, 1);
+          continue;
+        }
+
+        cCtx.save();
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate((p.rot * Math.PI) / 180);
+        cCtx.globalAlpha = Math.max(0, p.life);
+        cCtx.fillStyle = p.color;
+        cCtx.strokeStyle = '#2b1512';
+        cCtx.lineWidth = 2.5;
+
+        if (p.shape === 'circle') {
+          cCtx.beginPath();
+          cCtx.arc(0, 0, p.size * 0.6, 0, Math.PI * 2);
+          cCtx.fill();
+          cCtx.stroke();
+        } else if (p.shape === 'star') {
+          drawStar(cCtx, p.size);
+        } else {
+          drawCandyCane(cCtx, p.size);
+        }
+        cCtx.restore();
+      }
+
+      if (confettiPieces.length > 0) {
+        requestAnimationFrame(updateConfetti);
+      } else {
+        confettiRunning = false;
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      resizeCanvases();
+      buildTopDecor();
+    });
+    window.addEventListener('load', () => {
+      resizeCanvases();
+      buildTopDecor();
+      loadSharedGiftFromHash();
+      initSnow();
+      updateSnow();
+    });
+  </script>
+</body>
+</html>
