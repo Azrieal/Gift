@@ -295,6 +295,24 @@
     .bottom-replay-wrap {
       padding-bottom: 8px;
     }
+
+    /* Non-intrusive Toast Badge */
+    .toast-badge {
+      position: absolute;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      width: calc(100% - 32px);
+      max-width: 340px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .toast-badge.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
   </style>
 </head>
 <body>
@@ -324,6 +342,11 @@
     <button id="open-setup-btn" type="button" aria-label="Edit gift" class="top-edit-btn comic-btn z-50 px-3.5 py-2 rounded-full bg-[#fff5d6] hover:bg-white text-[#2b1512] font-bold text-sm flex items-center gap-1.5">
       <span>✏️</span><span>Edit</span>
     </button>
+
+    <!-- Non-intrusive Toast for Truncated/Invalid Share Links -->
+    <div id="toast-badge" class="toast-badge bg-[#fff5d6] border-[3px] border-[#2b1512] shadow-[0_4px_0_#2b1512] rounded-2xl px-3.5 py-2 text-center font-bold text-xs text-[#2b1512]">
+      Link was cut off or invalid — showing default cat
+    </div>
 
     <!-- Main Stage -->
     <main id="stage" class="relative z-10 w-full h-full flex flex-col items-center justify-center px-5 pt-20 pb-12">
@@ -447,7 +470,12 @@
         <!-- Copy Status & Fallback Selectable Input -->
         <div id="share-feedback" class="hidden space-y-1.5">
           <p id="share-status" class="text-center font-bold text-sm text-[#087f5b]"></p>
-          <input id="share-link-fallback" type="text" readonly class="hidden w-full px-3 py-2 rounded-xl bg-white border-[3px] border-[#2b1512] text-xs font-medium text-[#2b1512] focus:outline-none" />
+          <div id="share-fallback-wrap" class="hidden flex gap-1.5">
+            <input id="share-link-fallback" type="text" readonly class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white border-[3px] border-[#2b1512] text-xs font-medium text-[#2b1512] focus:outline-none" />
+            <button id="select-all-btn" type="button" class="comic-btn shrink-0 px-3 py-1.5 rounded-xl bg-[#ffe066] font-bold text-xs text-[#2b1512]">
+              Select All
+            </button>
+          </div>
         </div>
 
         <button id="save-preview-btn" type="button" class="comic-btn w-full py-3 rounded-2xl bg-[#63e6be] hover:bg-[#96f2d7] font-bold text-lg text-[#2b1512]">
@@ -479,9 +507,22 @@
     const copyLinkBtn = document.getElementById('copy-link-btn');
     const shareFeedback = document.getElementById('share-feedback');
     const shareStatus = document.getElementById('share-status');
+    const shareFallbackWrap = document.getElementById('share-fallback-wrap');
     const shareLinkFallback = document.getElementById('share-link-fallback');
+    const selectAllBtn = document.getElementById('select-all-btn');
+    const toastBadge = document.getElementById('toast-badge');
 
     let currentCompressedDataUrl = '';
+    let toastTimer = null;
+
+    function showToast(message) {
+      toastBadge.textContent = message;
+      toastBadge.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastBadge.classList.remove('show');
+      }, 4500);
+    }
 
     // Build Scallops & Fairy Lights sized to the card frame
     function buildTopDecor() {
@@ -581,8 +622,9 @@
       displayCaption.textContent = inputCaption.value.trim() || 'Merry Xmas! 🎄';
     });
 
-    // Compress & center-crop uploaded photo to max 280x280 JPEG (~0.55 quality)
-    function compressAndCropPhoto(dataUrl, maxSize = 280, quality = 0.55) {
+    // Compress & center-crop uploaded photo to 180x180 JPEG
+    // Tries quality 0.45 first, then 0.35 if data URL is still over 6000 chars
+    function compressAndCropPhoto(dataUrl, size = 180) {
       return new Promise((resolve, reject) => {
         const img = new Image();
         img.onload = () => {
@@ -590,13 +632,17 @@
           const side = Math.min(img.width, img.height);
           const sx = (img.width - side) / 2;
           const sy = (img.height - side) / 2;
-          const target = Math.min(maxSize, side);
 
-          canvas.width = target;
-          canvas.height = target;
+          canvas.width = size;
+          canvas.height = size;
           const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, sx, sy, side, side, 0, 0, target, target);
-          resolve(canvas.toDataURL('image/jpeg', quality));
+          ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+
+          let compressed = canvas.toDataURL('image/jpeg', 0.45);
+          if (compressed.length > 6000) {
+            compressed = canvas.toDataURL('image/jpeg', 0.35);
+          }
+          resolve(compressed);
         };
         img.onerror = reject;
         img.src = dataUrl;
@@ -609,7 +655,7 @@
       const reader = new FileReader();
       reader.onload = async (ev) => {
         try {
-          const compressed = await compressAndCropPhoto(ev.target.result, 280, 0.55);
+          const compressed = await compressAndCropPhoto(ev.target.result, 180);
           currentCompressedDataUrl = compressed;
           displayPhoto.src = compressed;
           displayPhoto.classList.remove('hidden');
@@ -635,25 +681,36 @@
       defaultArt.classList.remove('hidden');
       clearPhotoBtn.classList.add('hidden');
       shareFeedback.classList.add('hidden');
-      shareLinkFallback.classList.add('hidden');
+      shareFallbackWrap.classList.add('hidden');
       if (window.location.hash.startsWith('#g=')) {
         history.replaceState(null, '', window.location.pathname + window.location.search);
       }
     });
 
-    // Encode payload (caption + optional compressed photo) into base64 URL hash
+    // URL-safe Base64url helpers (prevents WhatsApp/IG from breaking + / =)
+    function toBase64Url(str) {
+      const b64 = btoa(unescape(encodeURIComponent(str)));
+      return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function fromBase64Url(b64url) {
+      let b64 = b64url.replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      return decodeURIComponent(escape(atob(b64)));
+    }
+
+    // Encode payload (caption + optional compressed photo) into base64url hash
     function buildShareUrl() {
       const payload = {
         c: inputCaption.value.trim() || 'Merry Xmas! 🎄',
         p: currentCompressedDataUrl || ''
       };
-      const json = JSON.stringify(payload);
-      const b64 = btoa(unescape(encodeURIComponent(json)));
+      const encoded = toBase64Url(JSON.stringify(payload));
       const base = window.location.origin + window.location.pathname;
-      return `${base}#g=${encodeURIComponent(b64)}`;
+      return `${base}#g=${encoded}`;
     }
 
-    // Copy share link with execCommand fallback and selectable input
+    // Copy share link with live char count + fallback input and Select All helper
     copyLinkBtn.addEventListener('click', () => {
       const url = buildShareUrl();
       let copied = false;
@@ -676,13 +733,19 @@
       }
 
       if (copied) {
-        shareStatus.textContent = 'Copied! Send it 🎁';
-        shareLinkFallback.classList.add('hidden');
+        shareStatus.textContent = `Link copied! (${url.length.toLocaleString()} chars)`;
+        shareFallbackWrap.classList.add('hidden');
       } else {
-        shareStatus.textContent = 'Tap & copy the link below 🎁';
-        shareLinkFallback.classList.remove('hidden');
+        shareStatus.textContent = `Tap Select All & copy (${url.length.toLocaleString()} chars)`;
+        shareFallbackWrap.classList.remove('hidden');
         shareLinkFallback.select();
       }
+    });
+
+    selectAllBtn.addEventListener('click', () => {
+      shareLinkFallback.focus();
+      shareLinkFallback.select();
+      shareLinkFallback.setSelectionRange(0, shareLinkFallback.value.length);
     });
 
     // Decode #g= payload on page load so receiver sees the closed curtain with sender's photo
@@ -690,26 +753,29 @@
       const hash = window.location.hash || '';
       if (!hash.startsWith('#g=')) return;
       try {
-        const encoded = decodeURIComponent(hash.slice(3));
-        const json = decodeURIComponent(escape(atob(encoded)));
+        const raw = hash.slice(3);
+        const decodedParam = decodeURIComponent(raw);
+        const json = fromBase64Url(decodedParam);
         const payload = JSON.parse(json);
 
-        if (payload && typeof payload === 'object') {
-          if (payload.c) {
-            inputCaption.value = payload.c;
-            displayCaption.textContent = payload.c;
-          }
-          if (payload.p && typeof payload.p === 'string' && payload.p.startsWith('data:image/')) {
-            currentCompressedDataUrl = payload.p;
-            displayPhoto.src = payload.p;
-            displayPhoto.classList.remove('hidden');
-            defaultArt.classList.add('hidden');
-            clearPhotoBtn.classList.remove('hidden');
-          }
-          closeCurtains();
+        if (!payload || typeof payload !== 'object') {
+          throw new Error('Invalid payload');
         }
+
+        if (payload.c) {
+          inputCaption.value = payload.c;
+          displayCaption.textContent = payload.c;
+        }
+        if (payload.p && typeof payload.p === 'string' && payload.p.startsWith('data:image/')) {
+          currentCompressedDataUrl = payload.p;
+          displayPhoto.src = payload.p;
+          displayPhoto.classList.remove('hidden');
+          defaultArt.classList.add('hidden');
+          clearPhotoBtn.classList.remove('hidden');
+        }
+        closeCurtains();
       } catch (err) {
-        // Ignore invalid hash payloads and keep default card
+        showToast('Link was cut off or invalid — showing default cat');
       }
     }
 
